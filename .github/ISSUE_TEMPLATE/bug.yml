@@ -1,0 +1,37 @@
+name: Bug / Błąd
+description: Something does not work / Coś działa źle albo nie działa wcale
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens? / Co się dzieje?
+      description: What you see and what you expected. / Co widzisz i czego się spodziewasz.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Jak to powtórzyć?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Program version / Wersja programu
+      description: Shown in the About window. / Widać ją w okienku About.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows
+      placeholder: Windows 11
+    validations:
+      required: true
+  - type: input
+    id: photos
+    attributes:
+      label: Photo format and how many / Format i liczba zdjęć
+      placeholder: JPG, 3500

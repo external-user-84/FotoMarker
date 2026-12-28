@@ -1,0 +1,50 @@
+name: Release
+
+# A vX.Y.Z tag builds the program and publishes it with its SHA-256 checksum.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release with the exe file
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Version number
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Bad tag: $TAG"; exit 1; }
+          v="${TAG#v}"
+          grep -qx "version = \"$v\"" Cargo.toml || { echo "Cargo.toml has a version other than $v"; exit 1; }
+          # The READMEs link straight to the exe file of this version.
+          for f in README.md README.pl.md; do
+            grep -q "releases/download/$TAG/FotoMarker.exe" "$f" || { echo "$f links to a version other than $v"; exit 1; }
+          done
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - run: rustup update stable --no-self-update
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Checksum and notes
+        run: |
+          cp target/release/FotoMarker.exe .
+          sha256sum -t FotoMarker.exe | tee FotoMarker.exe.sha256
+          awk -v v="$VERSION" '/^## /{ok=($2==v);next} ok' CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "CHANGELOG.md does not describe $VERSION"; exit 1; }
+          {
+            printf '\n---\n\n**[Download / Pobierz FotoMarker.exe](%s)**\n\n' "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/FotoMarker.exe"
+            printf 'Run it, no installation needed. / Uruchom bez instalacji.\n\n'
+            printf 'SHA-256: `%s`\n' "$(cut -d' ' -f1 FotoMarker.exe.sha256)"
+          } >> notes.md
+      - name: Release
+        run: gh release create "$TAG" FotoMarker.exe FotoMarker.exe.sha256 --verify-tag --title "FotoMarker $VERSION" --notes-file notes.md
