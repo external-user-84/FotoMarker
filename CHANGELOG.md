@@ -1,5 +1,13 @@
 # What is new / Co nowego
 
+## 0.2.1 (2026-12-30)
+
+- the program remembers the language picked from the list
+
+---
+
+- program zapamiętuje język wybrany z listy
+
 ## 0.2.0 (2026-12-30)
 
 - the interface is now in Polish and English

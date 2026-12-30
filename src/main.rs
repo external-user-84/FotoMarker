@@ -157,7 +157,7 @@ struct App {
 
 impl App {
     fn new(ctx: &egui::Context) -> Self {
-        Lang::of_windows().set_current();
+        Lang::start();
         apply_style(ctx);
         let mut app = Self {
             loader: Loader::new(ctx),
@@ -1058,7 +1058,7 @@ fn choose_language(ui: &mut Ui) {
             }
         });
     if chosen != Lang::current() {
-        chosen.set_current();
+        chosen.pick();
         ui.ctx().request_repaint();
     }
 }

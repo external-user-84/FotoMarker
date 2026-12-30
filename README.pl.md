@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/external-user-84/FotoMarker/releases/download/v0.2.0/FotoMarker.exe"><b>Pobierz program</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/external-user-84/FotoMarker/releases/download/v0.2.1/FotoMarker.exe"><b>Pobierz program</b></a> &nbsp;|&nbsp;
   <a href="#jak-to-działa"><b>Jak to działa</b></a> &nbsp;|&nbsp;
   <a href="#formaty"><b>Formaty</b></a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md"><b>Co nowego</b></a> &nbsp;|&nbsp;
@@ -60,7 +60,7 @@ Program powstał z powodu jednego folderu, w którym było ponad 3500 zdjęć. I
 - **Możesz przerwać w dowolnej chwili.** Oznaczenia zapisują się po każdym naciśnięciu spacji, w małym pliku `fotomarker.txt` w folderze ze zdjęciami. Wystarczy otworzyć ten folder ponownie. Plik znika, gdy nic nie jest oznaczone.
 - **Nic nie zostanie nadpisane.** Jeśli w folderze docelowym jest już inne `IMG_1.jpg`, nowe dostanie nazwę `IMG_1 (2).jpg`. Ponowne kopiowanie pomija zdjęcia, które już tam są.
 - **Duże foldery to nie problem.** Najpierw powstają miniatury widoczne na ekranie, reszta w tle, więc można zacząć od razu. Sąsiednie zdjęcia wczytują się z wyprzedzeniem. Przy 3600 zdjęciach po 24 megapiksele program zajmował około 160 MB pamięci.
-- **Po polsku i po angielsku.** Na polskim Windows program uruchamia się po polsku, na każdym innym po angielsku. Język można zmienić na liście u dołu okna.
+- **Po polsku i po angielsku.** Na polskim Windows program uruchamia się po polsku, na każdym innym po angielsku. Język można zmienić na liście u dołu okna, a program zapamięta wybór.
 - **Prywatność.** Bez konta i statystyk, a zdjęcia zostają na Twoim komputerze.
 
 ## Formaty
@@ -71,7 +71,7 @@ JPG, PNG, WebP, GIF (pierwsza klatka), BMP i TIFF. HEIC i AVIF otwierają się, 
 
 ## Instalacja
 
-Pobierz **[FotoMarker.exe](https://github.com/external-user-84/FotoMarker/releases/download/v0.2.0/FotoMarker.exe)** i uruchom z dowolnego folderu. Możesz też upuścić folder ze zdjęciami na ten plik. Wszystkie wersje są w [Releases](https://github.com/external-user-84/FotoMarker/releases), pod rozwijaną listą **Assets**.
+Pobierz **[FotoMarker.exe](https://github.com/external-user-84/FotoMarker/releases/download/v0.2.1/FotoMarker.exe)** i uruchom z dowolnego folderu. Możesz też upuścić folder ze zdjęciami na ten plik. Wszystkie wersje są w [Releases](https://github.com/external-user-84/FotoMarker/releases), pod rozwijaną listą **Assets**.
 
 Potrzebny jest 64-bitowy Windows 10 lub 11.
 
