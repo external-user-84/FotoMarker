@@ -1,5 +1,17 @@
 # What is new / Co nowego
 
+## 0.2.0 (2026-12-30)
+
+- the interface is now in Polish and English
+- the program starts in Polish on a Polish Windows, and in English on any other
+- a list at the bottom of the window switches the language
+
+---
+
+- program jest teraz po polsku i po angielsku
+- na polskim Windows uruchamia się po polsku, na każdym innym po angielsku
+- lista u dołu okna pozwala zmienić język
+
 ## 0.1.0 (2026-12-28)
 
 The first public version.

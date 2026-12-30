@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/external-user-84/FotoMarker/releases/download/v0.1.0/FotoMarker.exe"><b>Pobierz program</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/external-user-84/FotoMarker/releases/download/v0.2.0/FotoMarker.exe"><b>Pobierz program</b></a> &nbsp;|&nbsp;
   <a href="#jak-to-działa"><b>Jak to działa</b></a> &nbsp;|&nbsp;
   <a href="#formaty"><b>Formaty</b></a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md"><b>Co nowego</b></a> &nbsp;|&nbsp;
@@ -31,17 +31,17 @@ Program powstał z powodu jednego folderu, w którym było ponad 3500 zdjęć. I
 
 ## Jak to wygląda
 
-![Miniatury zdjęć z folderu, oznaczone mają zieloną ramkę i gwiazdkę](.github/img/window-grid.webp)
+![Miniatury zdjęć z folderu, oznaczone mają zieloną ramkę i gwiazdkę](.github/img/window-grid-pl.webp)
 
 | Pełny ekran, zdjęcie oznaczone spacją | Po Esc: tylko oznaczone zdjęcia |
 |:---:|:---:|
-| ![Zdjęcie na całym ekranie z zieloną ramką i gwiazdką](.github/img/full-screen.webp) | ![Okno z siedmioma oznaczonymi zdjęciami](.github/img/window-marked.webp) |
+| ![Zdjęcie na całym ekranie z zieloną ramką i gwiazdką](.github/img/full-screen-pl.webp) | ![Okno z siedmioma oznaczonymi zdjęciami](.github/img/window-marked-pl.webp) |
 
 <p align="center"><sub>Krajobrazy na zrzutach to wygenerowane obrazki przykładowe.</sub></p>
 
 ## Jak to działa
 
-1. **Open folder** pokazuje miniatury zdjęć z wybranego folderu.
+1. **Otwórz folder** pokazuje miniatury zdjęć z wybranego folderu.
 2. **Dwuklik** otwiera zdjęcie na pełnym ekranie.
 3. Dalej wystarczy klawiatura:
 
@@ -51,26 +51,27 @@ Program powstał z powodu jednego folderu, w którym było ponad 3500 zdjęć. I
    | <kbd>Spacja</kbd> | oznacza zdjęcie albo cofa oznaczenie |
    | <kbd>Esc</kbd> | zamyka pełny ekran i pokazuje tylko oznaczone zdjęcia |
 
-4. **Copy selected** kopiuje, a **Move selected** przenosi oznaczone zdjęcia do wybranego folderu.
+4. **Kopiuj oznaczone** albo **Przenieś oznaczone** umieszcza zdjęcia w wybranym folderze.
 
-**All** przywraca wszystkie zdjęcia, w miejscu ostatnio oglądanego.
+**Wszystkie** przywraca wszystkie zdjęcia, w miejscu ostatnio oglądanego.
 
 ## Warto wiedzieć
 
 - **Możesz przerwać w dowolnej chwili.** Oznaczenia zapisują się po każdym naciśnięciu spacji, w małym pliku `fotomarker.txt` w folderze ze zdjęciami. Wystarczy otworzyć ten folder ponownie. Plik znika, gdy nic nie jest oznaczone.
 - **Nic nie zostanie nadpisane.** Jeśli w folderze docelowym jest już inne `IMG_1.jpg`, nowe dostanie nazwę `IMG_1 (2).jpg`. Ponowne kopiowanie pomija zdjęcia, które już tam są.
 - **Duże foldery to nie problem.** Najpierw powstają miniatury widoczne na ekranie, reszta w tle, więc można zacząć od razu. Sąsiednie zdjęcia wczytują się z wyprzedzeniem. Przy 3600 zdjęciach po 24 megapiksele program zajmował około 160 MB pamięci.
+- **Po polsku i po angielsku.** Na polskim Windows program uruchamia się po polsku, na każdym innym po angielsku. Język można zmienić na liście u dołu okna.
 - **Prywatność.** Bez konta i statystyk, a zdjęcia zostają na Twoim komputerze.
 
 ## Formaty
 
 JPG, PNG, WebP, GIF (pierwsza klatka), BMP i TIFF. HEIC i AVIF otwierają się, gdy Windows ma odpowiednie rozszerzenia ze sklepu Microsoft Store. Zdjęcia są obracane tak, jak zapisał to aparat.
 
-**Czego jeszcze nie ma:** plików RAW, podfolderów i profili kolorów (zdjęcia w Adobe RGB lub Display P3 mogą wyglądać trochę blado). Napisy w programie są po angielsku.
+**Czego jeszcze nie ma:** plików RAW, podfolderów i profili kolorów (zdjęcia w Adobe RGB lub Display P3 mogą wyglądać trochę blado).
 
 ## Instalacja
 
-Pobierz **[FotoMarker.exe](https://github.com/external-user-84/FotoMarker/releases/download/v0.1.0/FotoMarker.exe)** i uruchom z dowolnego folderu. Możesz też upuścić folder ze zdjęciami na ten plik. Wszystkie wersje są w [Releases](https://github.com/external-user-84/FotoMarker/releases), pod rozwijaną listą **Assets**.
+Pobierz **[FotoMarker.exe](https://github.com/external-user-84/FotoMarker/releases/download/v0.2.0/FotoMarker.exe)** i uruchom z dowolnego folderu. Możesz też upuścić folder ze zdjęciami na ten plik. Wszystkie wersje są w [Releases](https://github.com/external-user-84/FotoMarker/releases), pod rozwijaną listą **Assets**.
 
 Potrzebny jest 64-bitowy Windows 10 lub 11.
 

@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod decode;
+mod lang;
 mod loader;
 mod marks;
 mod transfer;
@@ -26,6 +27,7 @@ use eframe::egui::{
     Stroke, StrokeKind, SystemTheme, TextureHandle, TextureOptions, Ui, Vec2, ViewportBuilder,
     ViewportCommand, pos2, vec2,
 };
+use lang::{Lang, tr};
 use loader::{Job, Kind, Loaded, Loader};
 use transfer::{Mode, Transfer};
 use windows::{
@@ -62,7 +64,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_inner_size([1160.0, 780.0])
-            .with_min_inner_size([680.0, 400.0])
+            .with_min_inner_size([780.0, 400.0])
             .with_icon(icon),
         ..Default::default()
     };
@@ -117,6 +119,18 @@ struct Viewer {
     was_maximized: bool,
 }
 
+/// Kept in both languages, because the language may change while it is shown.
+struct Message {
+    english: String,
+    polish: String,
+}
+
+impl Message {
+    fn text(&self) -> &str {
+        tr(&self.english, &self.polish)
+    }
+}
+
 struct App {
     loader: Loader,
     generation: u64,
@@ -136,13 +150,14 @@ struct App {
     transfer: Option<Transfer>,
     /// The icon, loaded while the About window is open.
     about: Option<TextureHandle>,
-    message: String,
+    message: Option<Message>,
     /// Why marks could not be saved. Shown until saving works again.
     save_error: Option<String>,
 }
 
 impl App {
     fn new(ctx: &egui::Context) -> Self {
+        Lang::of_windows().set_current();
         apply_style(ctx);
         let mut app = Self {
             loader: Loader::new(ctx),
@@ -159,7 +174,7 @@ impl App {
             dialog: None,
             transfer: None,
             about: None,
-            message: String::new(),
+            message: None,
             save_error: None,
         };
         // A folder dropped onto the .exe arrives as an argument.
@@ -173,7 +188,11 @@ impl App {
         let paths = match list_photos(&folder) {
             Ok(paths) => paths,
             Err(e) => {
-                self.message = format!("Cannot open {}: {e}", folder.display());
+                let folder = folder.display();
+                self.message = Some(Message {
+                    english: format!("Cannot open {folder}: {e}"),
+                    polish: format!("Nie można otworzyć {folder}: {e}"),
+                });
                 return;
             }
         };
@@ -206,7 +225,7 @@ impl App {
         self.scroll_to_current = true;
         self.thumb_textures.clear();
         self.screens.clear();
-        self.message.clear();
+        self.message = None;
         self.save_error = save_error;
     }
 
@@ -413,7 +432,8 @@ impl App {
         let texture = match self.screens.get(&index) {
             Some(Screen::Ready(texture)) => Some(texture.clone()),
             Some(Screen::Failed(error)) => {
-                let text = format!("Cannot open this photo\n{error}");
+                let text = tr("Cannot open this photo", "Nie można otworzyć tego zdjęcia");
+                let text = format!("{text}\n{error}");
                 painter.text(
                     area.center(),
                     Align2::CENTER_CENTER,
@@ -438,7 +458,7 @@ impl App {
             paint_badge(&painter, area.right_top() + vec2(-52.0, 52.0), 26.0);
         }
         if let Some(error) = &self.save_error {
-            let text = format!("Marks are not being saved: {error}");
+            let text = not_saved(error);
             paint_pill(
                 &painter,
                 area.left_bottom() + vec2(20.0, -20.0),
@@ -457,7 +477,10 @@ impl App {
             );
         }
         if !hint_left.is_zero() {
-            let text = "← →  browse      Space  mark      Esc  finish";
+            let text = tr(
+                "← →  browse      Space  mark      Esc  finish",
+                "← →  przeglądaj      Spacja  oznacz      Esc  zakończ",
+            );
             paint_pill(
                 &painter,
                 area.center_bottom() + vec2(0.0, -20.0),
@@ -481,13 +504,19 @@ impl App {
         );
         let busy = self.transfer.is_some() || self.dialog.is_some();
         ui.horizontal(|ui| {
-            if ui.add_enabled(!busy, button("Open folder")).clicked() {
+            if ui
+                .add_enabled(!busy, button(tr("Open folder", "Otwórz folder")))
+                .clicked()
+            {
                 self.choose_folder(ui.ctx(), frame, Purpose::Open);
             }
             ui.add_space(10.0);
             for (filter, label) in [
-                (Filter::All, format!("All  {total}")),
-                (Filter::Marked, format!("Marked  {marked}")),
+                (Filter::All, format!("{}  {total}", tr("All", "Wszystkie"))),
+                (
+                    Filter::Marked,
+                    format!("{}  {marked}", tr("Marked", "Oznaczone")),
+                ),
             ] {
                 let active = self.filter == filter;
                 let label = RichText::new(label).color(if active { TEXT } else { TEXT_DIM });
@@ -507,12 +536,18 @@ impl App {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let enabled = marked > 0 && !busy;
                 if ui
-                    .add_enabled(enabled, primary_button("Copy selected"))
+                    .add_enabled(
+                        enabled,
+                        primary_button(tr("Copy selected", "Kopiuj oznaczone")),
+                    )
                     .clicked()
                 {
                     self.choose_folder(ui.ctx(), frame, Purpose::Transfer(Mode::Copy));
                 }
-                if ui.add_enabled(enabled, button("Move selected")).clicked() {
+                if ui
+                    .add_enabled(enabled, button(tr("Move selected", "Przenieś oznaczone")))
+                    .clicked()
+                {
                     self.choose_folder(ui.ctx(), frame, Purpose::Transfer(Mode::Move));
                 }
                 ui.add_space(10.0);
@@ -529,9 +564,13 @@ impl App {
         let mut dialog = rfd::FileDialog::new()
             .set_parent(frame)
             .set_title(match purpose {
-                Purpose::Open => "Open a folder with photos",
-                Purpose::Transfer(Mode::Copy) => "Copy marked photos to…",
-                Purpose::Transfer(Mode::Move) => "Move marked photos to…",
+                Purpose::Open => tr("Open a folder with photos", "Otwórz folder ze zdjęciami"),
+                Purpose::Transfer(Mode::Copy) => {
+                    tr("Copy marked photos to…", "Kopiuj oznaczone zdjęcia do…")
+                }
+                Purpose::Transfer(Mode::Move) => {
+                    tr("Move marked photos to…", "Przenieś oznaczone zdjęcia do…")
+                }
             });
         if let Some(folder) = &self.folder {
             dialog = dialog.set_directory(folder);
@@ -569,11 +608,14 @@ impl App {
             ui.add_space((ui.available_height() / 2.0 - 150.0).max(20.0));
             ui.label(RichText::new("FotoMarker").font(semibold(34.0)));
             ui.add_space(4.0);
-            let intro = "Go through your photos, mark the best ones, copy them out.";
+            let intro = tr(
+                "Go through your photos, mark the best ones, copy them out.",
+                "Przejrzyj zdjęcia, oznacz najlepsze i skopiuj je w inne miejsce.",
+            );
             ui.label(RichText::new(intro).size(15.0).color(TEXT_DIM));
             ui.add_space(26.0);
             if ui
-                .add(primary_button("Open folder").min_size(vec2(160.0, 42.0)))
+                .add(primary_button(tr("Open folder", "Otwórz folder")).min_size(vec2(160.0, 42.0)))
                 .clicked()
             {
                 self.choose_folder(ui.ctx(), frame, Purpose::Open);
@@ -581,15 +623,24 @@ impl App {
             ui.add_space(34.0);
             ui.spacing_mut().item_spacing.y = 7.0;
             for hint in [
-                "Double-click a photo to see it full screen",
-                "Left and right arrows to browse, Space to mark",
-                "Esc to finish and see only the marked photos",
+                tr(
+                    "Double-click a photo to see it full screen",
+                    "Dwuklik otwiera zdjęcie na pełnym ekranie",
+                ),
+                tr(
+                    "Left and right arrows to browse, Space to mark",
+                    "Strzałki w lewo i w prawo przeglądają, spacja oznacza",
+                ),
+                tr(
+                    "Esc to finish and see only the marked photos",
+                    "Esc kończy i pokazuje tylko oznaczone zdjęcia",
+                ),
             ] {
                 ui.label(RichText::new(hint).color(TEXT_DIM));
             }
-            if !self.message.is_empty() {
+            if let Some(message) = &self.message {
                 ui.add_space(20.0);
-                ui.colored_label(RED, &self.message);
+                ui.colored_label(RED, message.text());
             }
         });
     }
@@ -597,7 +648,10 @@ impl App {
     fn start_transfer(&mut self, ctx: &egui::Context, mode: Mode, destination: PathBuf) {
         let Some(source) = &self.folder else { return };
         if transfer::same_folder(source, &destination) {
-            self.message = "Choose a different folder than the one with the photos.".into();
+            self.message = Some(Message {
+                english: "Choose a different folder than the one with the photos.".into(),
+                polish: "Wybierz inny folder niż ten ze zdjęciami.".into(),
+            });
             return;
         }
         let items = self
@@ -607,7 +661,7 @@ impl App {
             .filter(|(_, p)| p.marked && !p.gone)
             .map(|(i, p)| (i, p.path.clone()))
             .collect();
-        self.message.clear();
+        self.message = None;
         self.transfer = Some(Transfer::start(mode, items, destination, ctx.clone()));
     }
 
@@ -619,27 +673,28 @@ impl App {
         if !progress.finished {
             return;
         }
-        let verb = if transfer.mode == Mode::Copy {
-            "Copied"
-        } else {
-            "Moved"
+        let (verb, verb_pl) = match transfer.mode {
+            Mode::Copy => ("Copied", "Skopiowano"),
+            Mode::Move => ("Moved", "Przeniesiono"),
         };
         let new = progress.done - progress.already_there;
-        let mut message = format!(
-            "{verb} {new} of {} to {}",
-            transfer.total,
-            transfer.destination.display()
-        );
+        let (total, folder) = (transfer.total, transfer.destination.display());
+        let mut english = format!("{verb} {new} of {total} to {folder}");
+        let mut polish = format!("{verb_pl} {new} z {total} do {folder}");
         if progress.already_there > 0 {
-            message += &format!("  ·  {} already there", progress.already_there);
+            english += &format!("  ·  {} already there", progress.already_there);
+            polish += &format!("  ·  już tam było: {}", progress.already_there);
         }
         if transfer.cancel.load(Ordering::Relaxed) {
-            message += "  ·  cancelled";
+            english += "  ·  cancelled";
+            polish += "  ·  przerwano";
         }
         if let Some(first) = progress.errors.first() {
-            message += &format!("  ·  {} FAILED, e.g. {first}", progress.errors.len());
+            let failed = progress.errors.len();
+            english += &format!("  ·  {failed} FAILED, e.g. {first}");
+            polish += &format!("  ·  NIE UDAŁO SIĘ: {failed}, np. {first}");
         }
-        self.message = message;
+        self.message = Some(Message { english, polish });
         self.transfer = None;
         if !progress.moved.is_empty() {
             for i in progress.moved {
@@ -657,7 +712,7 @@ impl App {
                 let progress = transfer.progress.lock().unwrap();
                 let handled = progress.done + progress.errors.len();
                 drop(progress);
-                if ui.button("Cancel").clicked() {
+                if ui.button(tr("Cancel", "Anuluj")).clicked() {
                     transfer.cancel.store(true, Ordering::Relaxed);
                 }
                 ui.label(format!("{handled} / {}", transfer.total));
@@ -671,21 +726,26 @@ impl App {
                 .filter(|p| !p.gone && matches!(p.thumb, Thumb::Missing))
                 .count();
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let about = Button::new(RichText::new("About").color(TEXT_DIM));
+                let about = Button::new(RichText::new(tr("About", "O programie")).color(TEXT_DIM));
                 if ui.add(about.frame_when_inactive(false)).clicked() {
                     self.about = load_icon(ui.ctx());
                 }
+                choose_language(ui);
                 if self.folder.is_none() {
                     return;
                 }
                 if waiting > 0 {
-                    ui.colored_label(TEXT_DIM, format!("Preparing thumbnails: {waiting} left"));
+                    let text = tr(
+                        format!("Preparing thumbnails: {waiting} left"),
+                        format!("Przygotowuję miniatury, zostało: {waiting}"),
+                    );
+                    ui.colored_label(TEXT_DIM, text);
                 }
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                     let text = if let Some(error) = &self.save_error {
-                        RichText::new(format!("Marks are not being saved: {error}")).color(RED)
-                    } else if !self.message.is_empty() {
-                        RichText::new(&self.message)
+                        RichText::new(not_saved(error)).color(RED)
+                    } else if let Some(message) = &self.message {
+                        RichText::new(message.text())
                     } else {
                         let folder = self.folder.as_deref().unwrap_or(Path::new(""));
                         RichText::new(folder.display().to_string()).color(TEXT_DIM)
@@ -712,18 +772,24 @@ impl App {
                 ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(56.0, 56.0)));
                 ui.add_space(8.0);
                 ui.label(RichText::new("FotoMarker").font(semibold(24.0)));
-                let version = concat!("Version ", env!("CARGO_PKG_VERSION"));
+                let version = format!("{} {}", tr("Version", "Wersja"), env!("CARGO_PKG_VERSION"));
                 ui.label(RichText::new(version).color(TEXT_DIM));
                 ui.add_space(12.0);
-                ui.label("Go through thousands of photos, mark the best ones and copy them out.");
+                ui.label(tr(
+                    "Go through thousands of photos, mark the best ones and copy them out.",
+                    "Przejrzyj tysiące zdjęć, oznacz najlepsze i skopiuj je w inne miejsce.",
+                ));
                 ui.add_space(12.0);
                 ui.label(concat!("© 2026 ", env!("CARGO_PKG_AUTHORS")));
                 let link = RichText::new(REPOSITORY.trim_start_matches("https://")).color(GREEN);
                 ui.hyperlink_to(link, REPOSITORY);
-                let license = "Free software, GNU GPL version 3 or later";
+                let license = tr(
+                    "Free software, GNU GPL version 3 or later",
+                    "Wolne oprogramowanie, GNU GPL wersja 3 lub nowsza",
+                );
                 ui.label(RichText::new(license).size(12.0).color(TEXT_DIM));
                 ui.add_space(16.0);
-                ui.add(button("Close").min_size(vec2(110.0, 34.0)))
+                ui.add(button(tr("Close", "Zamknij")).min_size(vec2(110.0, 34.0)))
                     .clicked()
             })
             .inner
@@ -738,12 +804,18 @@ impl App {
         if list.is_empty() {
             let (title, text) = match self.filter {
                 Filter::All => (
-                    "No photos here",
-                    "This folder has no images that FotoMarker can open.",
+                    tr("No photos here", "Nie ma tu zdjęć"),
+                    tr(
+                        "This folder has no images that FotoMarker can open.",
+                        "W tym folderze nie ma obrazów, które FotoMarker potrafi otworzyć.",
+                    ),
                 ),
                 Filter::Marked => (
-                    "Nothing marked yet",
-                    "Choose All above, double-click a photo and press Space to mark it.",
+                    tr("Nothing marked yet", "Nic jeszcze nie oznaczono"),
+                    tr(
+                        "Choose All above, double-click a photo and press Space to mark it.",
+                        "Wybierz u góry Wszystkie, otwórz zdjęcie dwuklikiem i oznacz je spacją.",
+                    ),
                 ),
             };
             let center = ui.max_rect().center();
@@ -842,7 +914,7 @@ impl App {
                 painter.text(
                     area.center(),
                     Align2::CENTER_CENTER,
-                    "Cannot open",
+                    tr("Cannot open", "Nie można otworzyć"),
                     font,
                     TEXT_DIM,
                 );
@@ -969,6 +1041,28 @@ fn paint_badge(painter: &egui::Painter, center: Pos2, radius: f32) {
     painter.add(mesh);
 }
 
+fn not_saved(error: &str) -> String {
+    let text = tr("Marks are not being saved", "Oznaczenia się nie zapisują");
+    format!("{text}: {error}")
+}
+
+/// The list with languages in the status bar.
+fn choose_language(ui: &mut Ui) {
+    let mut chosen = Lang::current();
+    egui::ComboBox::from_id_salt("language")
+        .selected_text(RichText::new(chosen.name()).color(TEXT_DIM))
+        .width(96.0)
+        .show_ui(ui, |ui| {
+            for lang in Lang::ALL {
+                ui.selectable_value(&mut chosen, lang, lang.name());
+            }
+        });
+    if chosen != Lang::current() {
+        chosen.set_current();
+        ui.ctx().request_repaint();
+    }
+}
+
 fn load_icon(ctx: &egui::Context) -> Option<TextureHandle> {
     let icon = image::load_from_memory(ICON).ok()?.into_rgba8();
     let size = [icon.width() as usize, icon.height() as usize];
@@ -1027,6 +1121,7 @@ fn apply_style(ctx: &egui::Context) {
         visuals.panel_fill = BACKGROUND;
         visuals.extreme_bg_color = CARD;
         visuals.override_text_color = Some(TEXT);
+        visuals.selection.bg_fill = CARD_ACTIVE;
         let widgets = &mut visuals.widgets;
         for (widget, fill) in [
             (&mut widgets.inactive, CARD),

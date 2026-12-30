@@ -1,6 +1,8 @@
 //! Remembers marked photos in a small text file inside the photo folder, so a
 //! long review survives closing the app, a crash or a power cut.
 
+use crate::lang::tr;
+
 use std::{collections::HashSet, fs, io, path::Path};
 
 const FILE: &str = "fotomarker.txt";
@@ -15,8 +17,9 @@ pub fn load(folder: &Path) -> io::Result<HashSet<String>> {
     };
     let mut lines = text.lines();
     if lines.next() != Some(HEADER) {
-        return Err(io::Error::other(format!(
-            "{FILE} was not created by FotoMarker"
+        return Err(io::Error::other(tr(
+            format!("{FILE} was not created by FotoMarker"),
+            format!("plik {FILE} nie pochodzi z programu FotoMarker"),
         )));
     }
     Ok(lines.filter(|l| !l.is_empty()).map(str::to_owned).collect())

@@ -2,6 +2,8 @@
 //! of what it wants; worker threads always take the most urgent item. Requests
 //! that are no longer relevant simply vanish from the list.
 
+use crate::lang::tr;
+
 use std::{
     collections::{HashSet, VecDeque},
     panic::{AssertUnwindSafe, catch_unwind},
@@ -136,7 +138,7 @@ fn work(shared: &(Mutex<Queue>, Condvar), sender: &Sender<Done>, ctx: &egui::Con
         let result = catch_unwind(AssertUnwindSafe(|| {
             load(&decoder, &job.path, job.kind, screen_size)
         }))
-        .unwrap_or_else(|_| Err("damaged file".into()));
+        .unwrap_or_else(|_| Err(tr("damaged file", "uszkodzony plik").into()));
         let Job {
             generation,
             index,

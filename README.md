@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/external-user-84/FotoMarker/releases/download/v0.1.0/FotoMarker.exe"><b>Download</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/external-user-84/FotoMarker/releases/download/v0.2.0/FotoMarker.exe"><b>Download</b></a> &nbsp;|&nbsp;
   <a href="#how-it-works"><b>How it works</b></a> &nbsp;|&nbsp;
   <a href="#formats"><b>Formats</b></a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md"><b>What is new</b></a> &nbsp;|&nbsp;
@@ -31,11 +31,11 @@ It was made because of one folder with over 3,500 photos, and because other view
 
 ## What it looks like
 
-![Thumbnails of a folder; marked photos have a green frame and a star](.github/img/window-grid.webp)
+![Thumbnails of a folder; marked photos have a green frame and a star](.github/img/window-grid-en.webp)
 
 | Full screen, photo marked with Space | After Esc: only the marked photos |
 |:---:|:---:|
-| ![A photo on the whole screen with a green frame and a star](.github/img/full-screen.webp) | ![The window showing seven marked photos](.github/img/window-marked.webp) |
+| ![A photo on the whole screen with a green frame and a star](.github/img/full-screen-en.webp) | ![The window showing seven marked photos](.github/img/window-marked-en.webp) |
 
 <p align="center"><sub>The landscapes in the screenshots are generated sample pictures.</sub></p>
 
@@ -60,17 +60,18 @@ It was made because of one folder with over 3,500 photos, and because other view
 - **You can stop at any time.** Marks are saved after every press of Space, in a small text file `fotomarker.txt` in the photo folder. Open the folder again and carry on. The file disappears when nothing is marked.
 - **Nothing is overwritten.** If the destination already has a different `IMG_1.jpg`, the new one becomes `IMG_1 (2).jpg`. Copying the same photos again skips the ones already there.
 - **Large folders are fine.** Thumbnails on the screen are made first and the rest in the background, so you can start right away. Neighbouring photos are loaded ahead. With 3,600 photos of 24 megapixels the program took about 160 MB of memory.
+- **In English and Polish.** The program starts in Polish on a Polish Windows and in English on any other. The list at the bottom of the window switches the language.
 - **Private.** No account, no statistics, and your photos stay on your computer.
 
 ## Formats
 
 JPG, PNG, WebP, GIF (first frame), BMP and TIFF. HEIC and AVIF open when Windows has the matching extensions from the Microsoft Store. Photos are rotated the way the camera recorded it.
 
-**Not supported yet:** camera RAW files, subfolders, colour profiles (photos in Adobe RGB or Display P3 may look slightly muted). The interface is in English.
+**Not supported yet:** camera RAW files, subfolders, colour profiles (photos in Adobe RGB or Display P3 may look slightly muted).
 
 ## Installing
 
-Download **[FotoMarker.exe](https://github.com/external-user-84/FotoMarker/releases/download/v0.1.0/FotoMarker.exe)** and run it from any folder. You can also drop a folder with photos onto the file. All versions are in [Releases](https://github.com/external-user-84/FotoMarker/releases), under **Assets**.
+Download **[FotoMarker.exe](https://github.com/external-user-84/FotoMarker/releases/download/v0.2.0/FotoMarker.exe)** and run it from any folder. You can also drop a folder with photos onto the file. All versions are in [Releases](https://github.com/external-user-84/FotoMarker/releases), under **Assets**.
 
 Needs 64-bit Windows 10 or 11.
 
@@ -98,6 +99,7 @@ The program appears in `target/release/FotoMarker.exe`. `cargo test` runs the te
 |---|---|
 | `src/main.rs` | the window: thumbnails, full screen, buttons |
 | `src/decode.rs` | reading photos: Windows Imaging Component first, the `image` crate as a fallback |
+| `src/lang.rs` | the language of the interface |
 | `src/loader.rs` | loading in the background, most urgent photos first |
 | `src/marks.rs` | saving marks |
 | `src/transfer.rs` | copying and moving |

@@ -1,6 +1,8 @@
 //! Copies or moves photos to another folder in the background. Existing files
 //! are never overwritten.
 
+use crate::lang::tr;
+
 use std::{
     fs::{self, File},
     io::{self, Read},
@@ -102,13 +104,15 @@ fn transfer_one(mode: Mode, source: &Path, folder: &Path) -> io::Result<bool> {
         Err(e) if e.kind() == io::ErrorKind::CrossesDevices => {
             copy_whole(source, &target)?;
             if !same_content(source, &target)? {
-                return Err(io::Error::other(
+                return Err(io::Error::other(tr(
                     "copy differs from the original; original kept",
-                ));
+                    "kopia różni się od oryginału; oryginał został na miejscu",
+                )));
             }
             retry(|| fs::remove_file(source)).map_err(|e| {
-                io::Error::other(format!(
-                    "copied, but the original could not be removed: {e}"
+                io::Error::other(tr(
+                    format!("copied, but the original could not be removed: {e}"),
+                    format!("skopiowano, ale nie udało się usunąć oryginału: {e}"),
                 ))
             })?;
         }

@@ -1,6 +1,6 @@
 [package]
 name = "fotomarker"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 authors = ["Jakub Górny"]
 description = "Browse a folder of photos, mark the best ones, copy them out"
@@ -17,6 +17,7 @@ eframe = { version = "0.38.1", default-features = false, features = ["glow", "de
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp", "tiff"] }
 rfd = { version = "0.18.0", default-features = false }
 windows = { version = "0.101.0", features = [
+    "Win32_Globalization",
     "Win32_Graphics_Imaging",
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
